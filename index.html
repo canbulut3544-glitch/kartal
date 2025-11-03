@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --discord-dark: #36393f;
+            --discord-darker: #2f3136;
+            --discord-light: #484b51;
+            --discord-accent: #5865f2;
+            --discord-text: #ffffff;
+            --discord-text-secondary: #b9bbbe;
+            --discord-chat-bg: #36393f;
+            --discord-channel-hover: rgba(79, 84, 92, 0.3);
+            --discord-user-panel: #2f3136;
+        }
+
+        body {
+            background-color: var(--discord-dark);
+            color: var(--discord-text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 240px;
+            background-color: var(--discord-darker);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .server-header {
+            padding: 16px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--discord-light);
+        }
+
+        .server-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #5865f2, #9b59b6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .server-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .server-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .server-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .server-action-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .channels-section {
+            padding: 8px 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .channel-category {
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--discord-text-secondary);
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        .channel-category:hover {
+            background-color: var(--discord-channel-hover);
+        }
+
+        .channel-item {
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            margin-left: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .channel-item:hover {
+            background-color: var(--discord-channel-hover);
+        }
+
+        .channel-item.active {
+            background-color: rgba(79, 84, 92, 0.3);
+            color: var(--discord-text);
+        }
+
+        .channel-item i {
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .server-users {
+            padding: 8px;
+            background-color: var(--discord-user-panel);
+            border-top: 1px solid var(--discord-light);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #5865f2, #9b59b6);
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #43b581;
+            margin-left: 8px;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .chat-header {
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--discord-light);
+            background-color: var(--discord-darker);
+        }
+
+        .channel-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .channel-topic {
+            font-size: 14px;
+            color: var(--discord-text-secondary);
+            margin-left: 8px;
+        }
+
+        .chat-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            background-color: var(--discord-chat-bg);
+            padding: 16px 0;
+        }
+
+        .message-group {
+            display: flex;
+            padding: 8px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #5865f2, #9b59b6);
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .message-content {
+            flex-grow: 1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .username {
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: var(--discord-text-secondary);
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .message-action {
+            font-size: 12px;
+            color: var(--discord-text-secondary);
+            cursor: pointer;
+        }
+
+        .message-action:hover {
+            color: var(--discord-text);
+        }
+
+        /* Input Area */
+        .input-area {
+            height: 56px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            background-color: var(--discord-darker);
+            border-top: 1px solid var(--discord-light);
+        }
+
+        .input-container {
+            flex-grow: 1;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-field {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--discord-text);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .input-action:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 72px;
+            }
+            
+            .server-name, 
+            .channel-category, 
+            .channel-item span,
+            .user-name {
+                display: none;
+            }
+            
+            .server-icon, 
+            .channel-item i,
+            .server-action-btn i {
+                margin: 0;
+            }
+            
+            .server-header {
+                justify-content: center;
+            }
+            
+            .server-actions {
+                display: none;
+            }
+            
+            .server-users {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="server-header">
+            <div class="server-icon">D</div>
+            <div class="server-name">Discord Clone</div>
+            <div class="server-actions">
+                <div class="server-action-btn"><i class="fas fa-plus"></i></div>
+            </div>
+        </div>
+        
+        <div class="channels-section">
+            <div class="channel-category">
+                <i class="fas fa-hashtag"></i>
+                <span>Text Channels</span>
+            </div>
+            <div class="channel-item active">
+                <i class="fas fa-hashtag"></i>
+                <span>general</span>
+            </div>
+            <div class="channel-item">
+                <i class="fas fa-hashtag"></i>
+                <span>random</span>
+            </div>
+            <div class="channel-item">
+                <i class="fas fa-hashtag"></i>
+                <span>help</span>
+            </div>
+            <div class="channel-category">
+                <i class="fas fa-users"></i>
+                <span>Voice Channels</span>
+            </div>
+            <div class="channel-item">
+                <i class="fas fa-volume-up"></i>
+                <span>Lobby</span>
+            </div>
+            <div class="channel-item">
+                <i class="fas fa-volume-up"></i>
+                <span>Music Room</span>
+            </div>
+        </div>
+        
+        <div class="server-users">
+            <div class="user-info">
+                <div class="user-avatar">U</div>
+                <div class="user-name">User Name</div>
+                <div class="user-status"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="chat-header">
+            <div class="channel-name"># general</div>
+            <div class="channel-topic">Welcome to the server!</div>
+        </div>
+        
+        <div class="chat-container">
+            <div class="message-group">
+                <div class="avatar">A</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <div class="username">Alice Johnson</div>
+                        <div class="timestamp">Today at 10:30 AM</div>
+                    </div>
+                    <div class="message-text">
+                        Hey everyone! Welcome to our Discord server. Feel free to introduce yourself and ask any questions you might have.
+                    </div>
+                    <div class="message-actions">
+                        <span class="message-action"><i class="far fa-thumbs-up"></i> 12</span>
+                        <span class="message-action"><i class="far fa-comment"></i> 3</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="message-group">
+                <div class="avatar">B</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <div class="username">Bob Smith</div>
+                        <div class="timestamp">Today at 10:35 AM</div>
+                    </div>
+                    <div class="message-text">
+                        Thanks for the warm welcome! I'm excited to be part of this community. Looking forward to collaborating on projects.
+                    </div>
+                    <div class="message-actions">
+                        <span class="message-action"><i class="far fa-thumbs-up"></i> 5</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="message-group">
+                <div class="avatar">C</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <div class="username">Charlie Brown</div>
+                        <div class="timestamp">Today at 10:42 AM</div>
+                    </div>
+                    <div class="message-text">
+                        Does anyone know how to use the new Discord features? I'm still getting used to the interface.
+                    </div>
+                    <div class="message-actions">
+                        <span class="message-action"><i class="far fa-thumbs-up"></i> 2</span>
+                        <span class="message-action"><i class="far fa-comment"></i> 1</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="message-group">
+                <div class="avatar">D</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <div class="username">David Wilson</div>
+                        <div class="timestamp">Today at 10:45 AM</div>
+                    </div>
+                    <div class="message-text">
+                        I can help with that! The new features include better voice chat controls and improved mobile app experience. Just explore the settings!
+                    </div>
+                    <div class="message-actions">
+                        <span class="message-action"><i class="far fa-thumbs-up"></i> 8</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="message-group">
+                <div class="avatar">E</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <div class="username">Emma Davis</div>
+                        <div class="timestamp">Today at 10:50 AM</div>
+                    </div>
+                    <div class="message-text">
+                        Great discussion everyone! Let's keep the conversation going. What projects are you all working on?
+                    </div>
+                    <div class="message-actions">
+                        <span class="message-action"><i class="far fa-thumbs-up"></i> 3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <div class="input-container">
+                <input type="text" class="input-field" placeholder="Message #general">
+                <div class="input-actions">
+                    <div class="input-action"><i class="fas fa-plus"></i></div>
+                    <div class="input-action"><i class="fas fa-paperclip"></i></div>
+                    <div class="input-action"><i class="fas fa-smile"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple script to handle channel switching
+        document.querySelectorAll('.channel-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.channel-item').forEach(el => {
+                    el.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Update channel name in header
+                const channelName = this.querySelector('span').textContent;
+                document.querySelector('.channel-name').textContent = `# ${channelName}`;
+            });
+        });
+        
+        // Simulate sending a message
+        document.querySelector('.input-field').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.trim() !== '') {
+                const message = this.value;
+                this.value = '';
+                
+                // Create new message element
+                const chatContainer = document.querySelector('.chat-container');
+                const messageGroup = document.createElement('div');
+                messageGroup.className = 'message-group';
+                messageGroup.innerHTML = `
+                    <div class="avatar">U</div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <div class="username">User Name</div>
+                            <div class="timestamp">Just now</div>
+                        </div>
+                        <div class="message-text">${message}</div>
+                        <div class="message-actions">
+                            <span class="message-action"><i class="far fa-thumbs-up"></i> 0</span>
+                        </div>
+                    </div>
+                `;
+                
+                chatContainer.appendChild(messageGroup);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        });
+    </script>
+</body>
+</html>
